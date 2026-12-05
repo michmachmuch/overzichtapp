@@ -119,6 +119,8 @@ export interface LocalData {
   sprints: Sprint[]
   /** Hours you have to log per sprint. */
   sprintHoursTarget: number
+  /** Whether the check-ins panel is shown on "Wat nu?". */
+  showCheckins: boolean
 }
 
 /** A check-in plus what is new since you last checked it. */

@@ -74,9 +74,14 @@ export function Instellingen({ status, data, save }: { status: Status | null; da
             <h2>Check-ins</h2>
             <p className="muted small">Dingen die je regelmatig moet nakijken. Ze staan op "Wat nu?".</p>
           </div>
-          <button className="btn btn-primary" onClick={() => setEditing('new')}>+ Check-in</button>
+          {data.showCheckins && <button className="btn btn-primary" onClick={() => setEditing('new')}>+ Check-in</button>}
         </div>
-        <ul className="settings-list">
+        <label className="toggle">
+          <input type="checkbox" checked={data.showCheckins} onChange={(e) => save({ ...data, showCheckins: e.target.checked })} />
+          Check-ins tonen op "Wat nu?"
+        </label>
+        {!data.showCheckins && <p className="muted small">Uitgezet. Je check-ins blijven bewaard; zet dit weer aan om ze terug te zien.</p>}
+        {data.showCheckins && <ul className="settings-list">
           {data.checkins.map((c, i) => (
             <li key={c.id}>
               <span className="reorder">
@@ -91,7 +96,7 @@ export function Instellingen({ status, data, save }: { status: Status | null; da
               <button className="icon-btn" aria-label={`Verwijder ${c.title}`} onClick={() => confirm(`"${c.title}" verwijderen?`) && save({ ...data, checkins: data.checkins.filter((x) => x.id !== c.id) })}>✕</button>
             </li>
           ))}
-        </ul>
+        </ul>}
       </section>
 
       <section className="panel">

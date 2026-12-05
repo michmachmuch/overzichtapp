@@ -383,7 +383,7 @@ export function WatNu({ status, data, save, setData }: Props) {
       <Countdowns data={data} />
       <SprintHours status={status} data={data} />
       <TodayTime status={status} />
-      <Checkins setData={setData} />
+      {data.showCheckins && <Checkins setData={setData} />}
       <div className="two-col">
         <Issues status={status} />
         <Todos data={data} save={save} />
