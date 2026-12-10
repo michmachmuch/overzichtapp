@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Instellingen
+- New "Vakanties" section: enter holidays and other days off (name, first and last day; leave "t/m" empty for a single day)
+
+### Wat nu?
+- Vacation days no longer count as workdays in the sprint hours, so "per werkdag", the days left and the even-pace marker are spread over the days you actually work. The sprint card shows how many vacation days were left out
+
 ### Wat nu?
 - Reorder your own to-do's by dragging the ⋮⋮ handle (mouse or finger): the row sticks to the pointer, the others slide aside, and it settles where you let go; let go outside the box (or press Esc) and it flies back. With the handle focused, the arrow keys move it too. The order is saved
 

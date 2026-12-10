@@ -61,7 +61,7 @@ function SprintHours({ status, data }: { status: Status | null; data: LocalData 
       </section>
     )
   }
-  const p = sprintProgress(sprint, (entries ?? []).filter((e) => e.mine), data.sprintHoursTarget, today)
+  const p = sprintProgress(sprint, (entries ?? []).filter((e) => e.mine), data.sprintHoursTarget, today, data.vacations)
   const pct = Math.min(100, (p.loggedMinutes / p.targetMinutes) * 100)
   const expectedPct = Math.min(100, (p.expectedMinutes / p.targetMinutes) * 100)
   const hours = (m: number) => (m / 60).toLocaleString('nl-NL', { maximumFractionDigits: 1 })
@@ -70,7 +70,9 @@ function SprintHours({ status, data }: { status: Status | null; data: LocalData 
       <div className="panel-head">
         <div>
           <h2>{sprint.name}</h2>
-          <p className="muted small">{dmy(sprint.start)}{sprint.startTime ? ` ${sprint.startTime}` : ''} t/m {dmy(sprint.end)}{sprint.endTime ? ` ${sprint.endTime}` : ''} · nog {p.workdaysLeft} {p.workdaysLeft === 1 ? 'werkdag' : 'werkdagen'}</p>
+          <p className="muted small">{dmy(sprint.start)}{sprint.startTime ? ` ${sprint.startTime}` : ''} t/m {dmy(sprint.end)}{sprint.endTime ? ` ${sprint.endTime}` : ''} · nog {p.workdaysLeft} {p.workdaysLeft === 1 ? 'werkdag' : 'werkdagen'}
+            {p.vacationDays > 0 && <> · {p.vacationDays} {p.vacationDays === 1 ? 'vakantiedag' : 'vakantiedagen'} niet meegeteld</>}
+            {p.onVacationToday && <> · <strong>vandaag ben je vrij</strong></>}</p>
         </div>
         <div className="sprint-hours-num">
           <strong>{hours(p.loggedMinutes)}</strong> / {data.sprintHoursTarget} uur
