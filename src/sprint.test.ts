@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { currentSprint, entryInSprint, sprintProgress, workdays } from './sprint'
+import { currentSprint, entryInSprint, sprintProgress, vacationDays, workdays } from './sprint'
 import type { TimeEntry } from '../shared/types'
 
 const sprint = { id: 's', name: 'Sprint 3', start: '2026-11-23', end: '2026-12-04' } // 2 weeks, 10 workdays
@@ -49,5 +49,25 @@ describe('sprint progress', () => {
     expect(entryInSprint(entry('2026-11-24', 60, null), midday)).toBe(true)
     const p = sprintProgress(midday, [entry('2026-11-24', 45, null), entry('2026-11-23', 30, null), entry('2026-11-24', 60)], 64, '2026-11-25')
     expect(p.loggedMinutes).toBe(105)
+  })
+  it('leaves vacation days out of the workdays', () => {
+    const xmas = [{ id: 'v', name: 'Kerstvakantie', start: '2026-12-19', end: '2027-01-03' }]
+    const s = { id: 'x', name: 'Sprint 5', start: '2026-12-14', end: '2027-01-08' } // 4 weeks, 2 of them off
+    expect(workdays(s.start, s.end)).toBe(20)
+    expect(workdays(s.start, s.end, xmas)).toBe(10)
+    expect(vacationDays(s.start, s.end, xmas)).toBe(10)
+    // Wednesday in the first week: 3 of 10 workdays done, 8 left (today included)
+    const p = sprintProgress(s, [], 64, '2026-12-16', xmas)
+    expect(p.workdaysTotal).toBe(10)
+    expect(p.workdaysLeft).toBe(8)
+    expect(p.perDayMinutes).toBe(Math.ceil(3840 / 8))
+    expect(p.expectedMinutes).toBe(Math.round((3840 * 3) / 10))
+    expect(p.vacationDays).toBe(10)
+    expect(p.onVacationToday).toBe(false)
+    // during the holiday the expected pace doesn't move and the days left are the week after
+    const during = sprintProgress(s, [], 64, '2026-12-30', xmas)
+    expect(during.onVacationToday).toBe(true)
+    expect(during.expectedMinutes).toBe(Math.round(3840 / 2))
+    expect(during.workdaysLeft).toBe(5)
   })
 })

@@ -1,5 +1,5 @@
 import { addDays, parseYmd, ymd } from './format'
-import type { Sprint, TimeEntry } from '../shared/types'
+import type { Sprint, TimeEntry, Vacation } from '../shared/types'
 
 /** Sprint start and end as sortable 'YYYY-MM-DDTHH:MM' strings (end is exclusive). */
 export const sprintStart = (s: Sprint) => `${s.start}T${s.startTime || '00:00'}`
@@ -31,11 +31,23 @@ export function nextSprint(sprints: Sprint[], now = stamp()): Sprint | null {
   return [...sprints].filter((s) => sprintStart(s) > now).sort((a, b) => sprintStart(a).localeCompare(sprintStart(b)))[0] ?? null
 }
 
-/** Monday to Friday between two dates, both inclusive. */
-export function workdays(from: string, to: string): number {
+export const onVacation = (day: string, vacations: Vacation[] = []) => vacations.some((v) => v.start <= day && day <= v.end)
+
+const isWeekend = (d: Date) => d.getDay() === 0 || d.getDay() === 6
+
+/** Monday to Friday between two dates, both inclusive, leaving out days off. */
+export function workdays(from: string, to: string, vacations: Vacation[] = []): number {
   if (to < from) return 0
   let n = 0
-  for (let d = parseYmd(from); ymd(d) <= to; d = addDays(d, 1)) if (d.getDay() !== 0 && d.getDay() !== 6) n++
+  for (let d = parseYmd(from); ymd(d) <= to; d = addDays(d, 1)) if (!isWeekend(d) && !onVacation(ymd(d), vacations)) n++
+  return n
+}
+
+/** Weekdays (Monday to Friday) between two dates, both inclusive, that fall in a vacation. */
+export function vacationDays(from: string, to: string, vacations: Vacation[] = []): number {
+  if (to < from) return 0
+  let n = 0
+  for (let d = parseYmd(from); ymd(d) <= to; d = addDays(d, 1)) if (!isWeekend(d) && onVacation(ymd(d), vacations)) n++
   return n
 }
 
@@ -49,21 +61,30 @@ export interface SprintProgress {
   workdaysLeft: number
   /** Minutes per remaining workday (today included) to reach the target. */
   perDayMinutes: number
+  /** Weekdays in the sprint that are vacation days and so not counted. */
+  vacationDays: number
+  /** Whether today is a vacation day. */
+  onVacationToday: boolean
   status: 'klaar' | 'voor' | 'op-schema' | 'achter'
 }
 
-export function sprintProgress(sprint: Sprint, entries: TimeEntry[], targetHours: number, today = ymd(new Date())): SprintProgress {
+export function sprintProgress(sprint: Sprint, entries: TimeEntry[], targetHours: number, today = ymd(new Date()), vacations: Vacation[] = []): SprintProgress {
   const targetMinutes = targetHours * 60
   const loggedMinutes = entries
     .filter((e) => entryInSprint(e, sprint))
     .reduce((s, e) => s + e.durationMinutes, 0)
-  const workdaysTotal = Math.max(1, workdays(sprint.start, sprint.end))
-  const elapsed = workdays(sprint.start, today < sprint.end ? today : sprint.end)
+  const workdaysTotal = Math.max(1, workdays(sprint.start, sprint.end, vacations))
+  const elapsed = workdays(sprint.start, today < sprint.end ? today : sprint.end, vacations)
   const expectedMinutes = Math.round((targetMinutes * elapsed) / workdaysTotal)
   const remainingMinutes = Math.max(0, targetMinutes - loggedMinutes)
-  const workdaysLeft = workdays(today > sprint.start ? today : sprint.start, sprint.end)
+  const workdaysLeft = workdays(today > sprint.start ? today : sprint.start, sprint.end, vacations)
   const perDayMinutes = workdaysLeft ? Math.ceil(remainingMinutes / workdaysLeft) : remainingMinutes
   const diff = loggedMinutes - expectedMinutes
   const status = remainingMinutes === 0 ? 'klaar' : diff >= 60 ? 'voor' : diff <= -60 ? 'achter' : 'op-schema'
-  return { loggedMinutes, targetMinutes, expectedMinutes, remainingMinutes, workdaysTotal, workdaysLeft, perDayMinutes, status }
+  return {
+    loggedMinutes, targetMinutes, expectedMinutes, remainingMinutes, workdaysTotal, workdaysLeft, perDayMinutes,
+    vacationDays: vacationDays(sprint.start, sprint.end, vacations),
+    onVacationToday: onVacation(today, vacations),
+    status,
+  }
 }
