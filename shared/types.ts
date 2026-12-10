@@ -111,12 +111,24 @@ export interface Sprint {
   endTime?: string
 }
 
+/** A period off (e.g. Christmas holiday): these days are not counted as workdays. */
+export interface Vacation {
+  id: string
+  name: string
+  /** YYYY-MM-DD, first day off */
+  start: string
+  /** YYYY-MM-DD, last day off (inclusive) */
+  end: string
+}
+
 export interface LocalData {
   version: 1
   checkins: Checkin[]
   deadlines: Deadline[]
   todos: Todo[]
   sprints: Sprint[]
+  /** Holidays and other days off; they don't count as workdays in a sprint. */
+  vacations: Vacation[]
   /** Hours you have to log per sprint. */
   sprintHoursTarget: number
   /** Whether the check-ins panel is shown on "Wat nu?". */

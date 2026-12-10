@@ -34,6 +34,7 @@ export function defaultData(): LocalData {
     ],
     deadlines: [],
     sprints: [],
+    vacations: [],
     sprintHoursTarget: 64,
     showCheckins: true,
     todos: [],
@@ -45,6 +46,7 @@ export function migrate(d: LocalData): LocalData {
   return {
     ...d,
     sprints: Array.isArray(d.sprints) ? d.sprints : [],
+    vacations: Array.isArray(d.vacations) ? d.vacations : [],
     sprintHoursTarget: typeof d.sprintHoursTarget === 'number' && d.sprintHoursTarget > 0 ? d.sprintHoursTarget : 64,
     showCheckins: typeof d.showCheckins === 'boolean' ? d.showCheckins : true,
   }

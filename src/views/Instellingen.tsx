@@ -61,6 +61,9 @@ export function Instellingen({ status, data, save }: { status: Status | null; da
   }
   const [sp, setSp] = useState({ name: '', start: '', startTime: '', end: '', endTime: '' })
   const sprintInvalid = !!sp.start && !!sp.end && `${sp.end}T${sp.endTime || '24:00'}` <= `${sp.start}T${sp.startTime || '00:00'}`
+  const [vac, setVac] = useState({ name: '', start: '', end: '' })
+  const vacInvalid = !!vac.start && !!vac.end && vac.end < vac.start
+  const vacations = [...data.vacations].sort((a, b) => a.start.localeCompare(b.start))
   const sprints = [...data.sprints].sort((a, b) => a.start.localeCompare(b.start))
   const deadlines = [...data.deadlines].sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time))
 
@@ -143,6 +146,39 @@ export function Instellingen({ status, data, save }: { status: Status | null; da
             aria-label="Uren per sprint"
           />
         </label>
+      </section>
+
+      <section className="panel">
+        <h2>Vakanties</h2>
+        <p className="muted small">Dagen waarop je niet aan het project werkt, zoals de kerstvakantie. Ze tellen niet mee als werkdag, dus de uren per dag worden over je overige werkdagen verdeeld.</p>
+        <form className="inline-form" onSubmit={(e) => {
+          e.preventDefault()
+          if (!vac.start || vacInvalid) return
+          const end = vac.end || vac.start
+          save({ ...data, vacations: [...data.vacations, { id: newId(), name: vac.name.trim() || 'Vakantie', start: vac.start, end }] })
+          setVac({ name: '', start: '', end: '' })
+        }}>
+          <input value={vac.name} onChange={(e) => setVac({ ...vac, name: e.target.value })} placeholder="Bijv. Kerstvakantie" aria-label="Naam vakantie" />
+          <span className="when">
+            <span className="muted small when-label">van</span>
+            <DateInput value={vac.start} onChange={(start) => setVac({ ...vac, start })} label="Eerste vrije dag" />
+          </span>
+          <span className="when">
+            <span className="muted small when-label">t/m</span>
+            <DateInput value={vac.end} onChange={(end) => setVac({ ...vac, end })} label="Laatste vrije dag" />
+          </span>
+          <button className="btn btn-primary" type="submit" disabled={!vac.start || vacInvalid}>Toevoegen</button>
+        </form>
+        {vacInvalid && <p className="error small">De laatste dag ligt voor de eerste dag.</p>}
+        <p className="muted small">Eén losse vrije dag? Laat "t/m" leeg.</p>
+        <ul className="settings-list">
+          {vacations.map((v) => (
+            <li key={v.id}>
+              <div className="grow"><strong>{v.name}</strong> <span className="muted small">{v.start === v.end ? dmy(v.start) : `${dmy(v.start)} t/m ${dmy(v.end)}`}</span></div>
+              <button className="icon-btn" aria-label={`Verwijder ${v.name}`} onClick={() => confirm(`"${v.name}" verwijderen?`) && save({ ...data, vacations: data.vacations.filter((x) => x.id !== v.id) })}>✕</button>
+            </li>
+          ))}
+        </ul>
       </section>
 
       <section className="panel">
