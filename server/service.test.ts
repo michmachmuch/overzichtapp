@@ -203,7 +203,7 @@ describe('Service', () => {
 describe('local data', () => {
   it('upgrades data saved by an older version', () => {
     const old = { version: 1, checkins: [], deadlines: [], todos: [] } as unknown as LocalData
-    expect(migrate(old)).toMatchObject({ sprints: [], vacations: [], sprintHoursTarget: 64 })
+    expect(migrate(old)).toMatchObject({ sprints: [], vacations: [], sprintHoursTarget: 64, showCheckins: true })
   })
 })
 
